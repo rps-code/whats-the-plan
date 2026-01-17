@@ -1,25 +1,37 @@
 <script setup lang="ts">
-  const { filteredExperiences, experiences, hasActiveFilters, clearFilters } = useExperiences()
+  const { filteredExperiences, experiences, hasActiveFilters, clearFilters, isLoading } =
+    useExperiences()
 </script>
 
 <template>
   <div>
-    <!-- Results count -->
-    <div class="flex items-center justify-between mb-4">
-      <p class="text-sm text-orange-700">
-        Showing
-        <span class="text-orange-900 font-semibold">{{ filteredExperiences.length }}</span>
-        of
-        <span class="text-orange-900 font-semibold">{{ experiences.length }}</span>
-        experiences
-      </p>
+    <!-- Loading State -->
+    <div v-if="isLoading" class="flex flex-col items-center justify-center py-20">
+      <div class="blob-loader">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+      </div>
+      <p class="mt-6 text-orange-600 font-medium">Loading experiences...</p>
     </div>
 
-    <!-- Experience Grid -->
-    <div
-      v-if="filteredExperiences.length > 0"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-    >
+    <template v-else>
+      <!-- Results count -->
+      <div class="flex items-center justify-between mb-4">
+        <p class="text-sm text-orange-700">
+          Showing
+          <span class="text-orange-900 font-semibold">{{ filteredExperiences.length }}</span>
+          of
+          <span class="text-orange-900 font-semibold">{{ experiences.length }}</span>
+          experiences
+        </p>
+      </div>
+
+      <!-- Experience Grid -->
+      <div
+        v-if="filteredExperiences.length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+      >
       <TransitionGroup name="list">
         <ExperienceCard
           v-for="experience in filteredExperiences"
@@ -54,6 +66,7 @@
         </button>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -67,5 +80,48 @@
   .list-leave-to {
     opacity: 0;
     transform: translateY(10px);
+  }
+
+  .blob-loader {
+    position: relative;
+    width: 120px;
+    height: 80px;
+  }
+
+  .blob {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    opacity: 0.8;
+    filter: blur(2px);
+    animation: blob-bounce 1.4s ease-in-out infinite;
+  }
+
+  .blob-1 {
+    background: linear-gradient(135deg, #f97316, #fb923c);
+    left: 0;
+    animation-delay: 0s;
+  }
+
+  .blob-2 {
+    background: linear-gradient(135deg, #ec4899, #f472b6);
+    left: 35px;
+    animation-delay: 0.2s;
+  }
+
+  .blob-3 {
+    background: linear-gradient(135deg, #ffb74d, #ffd54f);
+    left: 70px;
+    animation-delay: 0.4s;
+  }
+
+  @keyframes blob-bounce {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-20px) scale(1.1);
+    }
   }
 </style>

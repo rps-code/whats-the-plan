@@ -1,11 +1,10 @@
 import { ref, computed, onMounted } from 'vue'
 import type { Experience, Filters } from '~/types/experience'
-import { experiences as fallbackExperiences } from '~/data/experiences'
 import { fetchExperiencesFromSheet } from '~/utils/googleSheets'
 
 // Shared state across all uses of this composable
-const allExperiences = ref<Experience[]>(fallbackExperiences)
-const isLoading = ref(false)
+const allExperiences = ref<Experience[]>([])
+const isLoading = ref(true)
 const hasLoadedFromSheet = ref(false)
 
 const filters = ref<Filters>({
@@ -13,26 +12,22 @@ const filters = ref<Filters>({
   maxPrice: null,
   minDuration: null,
   maxDuration: null,
-  noFlights: false
+  noFlights: false,
+  noDriving: false
 })
 
 async function loadExperiencesFromSheet() {
-  if (hasLoadedFromSheet.value || isLoading.value) return
+  if (hasLoadedFromSheet.value) return
 
   isLoading.value = true
   try {
     const sheetExperiences = await fetchExperiencesFromSheet()
 
-    // Only update if we got data
-    if (sheetExperiences.length > 0) {
-      allExperiences.value = sheetExperiences
-      hasLoadedFromSheet.value = true
-      console.log(`Loaded ${sheetExperiences.length} experiences from Google Sheets`)
-    } else {
-      console.log('No data from Google Sheets, using fallback experiences')
-    }
+    allExperiences.value = sheetExperiences
+    hasLoadedFromSheet.value = true
+    console.log(`Loaded ${sheetExperiences.length} experiences from Google Sheets`)
   } catch (error) {
-    console.error('Error loading from Google Sheets, using fallback:', error)
+    console.error('Error loading from Google Sheets:', error)
   } finally {
     isLoading.value = false
   }
@@ -63,6 +58,9 @@ export function useExperiences() {
 
       // Travel type filters
       if (filters.value.noFlights && exp.hasFlights) {
+        return false
+      }
+      if (filters.value.noDriving && exp.driveTime && exp.driveTime > 0) {
         return false
       }
 
@@ -106,13 +104,18 @@ export function useExperiences() {
     filters.value.noFlights = !filters.value.noFlights
   }
 
+  function toggleNoDriving() {
+    filters.value.noDriving = !filters.value.noDriving
+  }
+
   function clearFilters() {
     filters.value = {
       minPrice: null,
       maxPrice: null,
       minDuration: null,
       maxDuration: null,
-      noFlights: false
+      noFlights: false,
+      noDriving: false
     }
   }
 
@@ -129,7 +132,8 @@ export function useExperiences() {
       filters.value.maxPrice !== null ||
       filters.value.minDuration !== null ||
       filters.value.maxDuration !== null ||
-      filters.value.noFlights
+      filters.value.noFlights ||
+      filters.value.noDriving
     )
   })
 
@@ -144,6 +148,7 @@ export function useExperiences() {
     setMinDuration,
     setMaxDuration,
     toggleNoFlights,
+    toggleNoDriving,
     clearFilters,
     getRandomExperience,
     hasActiveFilters,

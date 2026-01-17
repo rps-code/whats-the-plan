@@ -38,8 +38,13 @@ export function formatTime(hours: number): string {
 
 /**
  * Formats price in GBP
+ * - Whole numbers: no decimals (e.g., £50)
+ * - Decimals: always show 2 decimal places (e.g., £50.50)
  */
 export function formatPrice(price: number): string {
   if (price <= 0) return 'Free'
-  return `£${price}`
+  if (Number.isInteger(price)) {
+    return `£${price}`
+  }
+  return `£${price.toFixed(2)}`
 }

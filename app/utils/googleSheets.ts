@@ -48,11 +48,14 @@ function parseCSVToExperiences(csv: string): Experience[] {
       // Skip if name is empty
       if (!name?.trim()) continue
 
+      // Clean price string - remove currency symbols, commas, spaces
+      const cleanPrice = priceStr?.replace(/[£$€,\s]/g, '') || '0'
+
       const experience: Experience = {
         id: `sheet-${i + 1}`,
         name: name.trim(),
         description: description?.trim() || '',
-        price: parseFloat(priceStr) || 0,
+        price: parseFloat(cleanPrice) || 0,
         duration: parseFloat(durationStr) || 0,
         hasFlights:
           hasFlightsStr?.toLowerCase() === 'true' || hasFlightsStr?.toLowerCase() === 'yes',

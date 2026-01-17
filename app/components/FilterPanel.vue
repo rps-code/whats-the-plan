@@ -91,6 +91,31 @@
               No flights
             </span>
           </button>
+          <button
+            class="filter-toggle"
+            :class="{ 'filter-toggle-active': filters.noDriving }"
+            @click="toggleNoDriving"
+          >
+            <span class="flex items-center gap-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.4.7-.6 1.5-.6 2.3 0 1.7 1.3 3 3 3"
+                />
+                <circle cx="7" cy="17" r="2" />
+                <path d="M9 17h6" />
+                <circle cx="17" cy="17" r="2" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+              No driving
+            </span>
+          </button>
         </div>
       </div>
     </div>
@@ -100,7 +125,7 @@
 <script setup lang="ts">
   import { formatTime } from '~/utils/formatTime'
 
-  const { filters, priceRange, toggleNoFlights, clearFilters, hasActiveFilters } =
+  const { filters, priceRange, toggleNoFlights, toggleNoDriving, clearFilters, hasActiveFilters } =
     useExperiences()
 
   // Use slider positions (0-100) for logarithmic scaling

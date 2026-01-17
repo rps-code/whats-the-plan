@@ -4,10 +4,17 @@
   >
     <div class="flex flex-col h-full">
       <!-- Price Badge - Top Right -->
-      <div class="absolute top-4 right-4">
-        <span class="text-sm font-semibold text-orange-600">{{
-          formatPrice(experience.price)
-        }}</span>
+      <div class="absolute top-4 right-4 text-right">
+        <template v-if="experience.price <= 0">
+          <span class="text-sm font-semibold text-orange-600">Free</span>
+        </template>
+        <template v-else>
+          <span class="text-sm font-semibold text-orange-600">{{
+            formatPrice(experience.price / 2)
+          }}</span>
+          <span class="text-xs text-orange-400"> pp</span>
+          <div class="text-xs text-orange-400">{{ formatPrice(experience.price) }} total</div>
+        </template>
       </div>
 
       <!-- Header -->

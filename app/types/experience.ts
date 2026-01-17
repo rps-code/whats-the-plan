@@ -16,4 +16,5 @@ export interface Filters {
   minDuration: number | null
   maxDuration: number | null
   noFlights: boolean
+  noDriving: boolean
 }
