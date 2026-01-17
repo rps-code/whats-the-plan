@@ -10,6 +10,13 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  runtimeConfig: {
+    public: {
+      googleSheetId: process.env.NUXT_PUBLIC_GOOGLE_SHEET_ID || '',
+      googleSheetGid: process.env.NUXT_PUBLIC_GOOGLE_SHEET_GID || '0'
+    }
+  },
+
   app: {
     head: {
       title: "What's The Plan?",

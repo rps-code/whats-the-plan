@@ -1,22 +1,17 @@
 import type { Experience } from '~/types/experience'
 
-// =============================================================================
-// GOOGLE SHEETS CONFIGURATION
-// =============================================================================
-// 1. Create a Google Sheet with columns:
-//    - Name | Description | Price | Duration | Has Flights | Drive Time | Tags
-// 2. Make the sheet "Anyone with the link can view"
-// 3. Get the Sheet ID from the URL:
-//    https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit#gid={GID}
-// 4. Replace the values below
-// =============================================================================
-
-const GOOGLE_SHEET_ID = '11-lkFygxNY07YGL1oANRgc4i2Gcuqd1ckLj35EIcA74'
-const GID = '1512344583' // Usually 0 for the first sheet, change if using a different tab
-
 export async function fetchExperiencesFromSheet(): Promise<Experience[]> {
   try {
-    const url = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/export?format=csv&gid=${GID}`
+    const config = useRuntimeConfig()
+    const sheetId = config.public.googleSheetId
+    const gid = config.public.googleSheetGid
+
+    if (!sheetId) {
+      console.warn('NUXT_PUBLIC_GOOGLE_SHEET_ID is not configured')
+      return []
+    }
+
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`
 
     const response = await fetch(url)
     if (!response.ok) {
