@@ -3,18 +3,31 @@
     <div class="text-center mb-6">
       <h2 class="text-2xl font-bold text-gradient mb-2">Feeling Lucky?</h2>
       <p class="text-orange-700">
-        Let fate decide your next adventure
+        Let fate decide our next adventure
         <span v-if="hasActiveFilters" class="text-orange-600">(filters applied)</span>
       </p>
     </div>
 
     <!-- Slot Machine Display -->
     <div
-      class="relative mx-auto max-w-md mb-8 overflow-hidden rounded-2xl bg-white border-2 border-orange-200"
-      :class="{ 'border-orange-500 glow': showWinner }"
+      class="slot-machine relative mx-auto max-w-md mb-8 overflow-hidden rounded-2xl bg-white border-2 border-orange-200"
+      :class="{
+        'border-orange-500 glow': showWinner,
+        'is-spinning': isSpinning
+      }"
     >
+      <!-- Decorative frame -->
+      <div class="absolute inset-0 pointer-events-none z-10">
+        <div
+          class="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-white via-white/80 to-transparent"
+        />
+        <div
+          class="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white via-white/80 to-transparent"
+        />
+      </div>
+
       <!-- Display Window -->
-      <div class="h-48 flex items-center justify-center p-6">
+      <div class="h-56 flex items-center justify-center p-6 relative">
         <!-- Empty State -->
         <div
           v-if="!currentDisplay && !isSpinning"
@@ -35,55 +48,84 @@
           <p>Press spin to get started!</p>
         </div>
 
-        <!-- Spinning/Result Display -->
+        <!-- Spinning Reel -->
         <div
-          v-else-if="currentDisplay"
-          class="w-full text-center"
-          :class="{ 'animate-celebration': showWinner }"
+          v-else
+          class="reel-container w-full"
+          :class="{
+            'reel-spinning': isSpinning,
+            'reel-stopped': showWinner
+          }"
         >
-          <h3
-            class="text-2xl font-bold mb-2"
-            :class="showWinner ? 'text-gradient' : 'text-orange-200'"
+          <!-- Previous item (faded above) -->
+          <div
+            v-if="reelItems.prev"
+            class="reel-item reel-item-prev text-center opacity-60 scale-90 blur-[1px]"
           >
-            {{ currentDisplay.name }}
-          </h3>
-          <p class="text-orange-400 text-sm mb-3 line-clamp-2">
-            {{ currentDisplay.description }}
-          </p>
-          <div class="flex items-center justify-center gap-4 text-sm">
-            <span class="text-orange-600 font-semibold">{{
-              formatPrice(currentDisplay.price)
-            }}</span>
-            <span class="text-orange-400">•</span>
-            <span class="text-orange-600">{{ formatTime(currentDisplay.duration) }}</span>
+            <h3 class="text-lg font-bold text-orange-300 truncate">
+              {{ reelItems.prev.name }}
+            </h3>
+          </div>
+
+          <!-- Current item (center) -->
+          <div
+            class="reel-item reel-item-current text-center py-4"
+            :class="{ 'winner-bounce': showWinner }"
+          >
+            <h3
+              class="text-2xl font-bold mb-2"
+              :class="showWinner ? 'text-gradient' : 'text-orange-400'"
+            >
+              {{ currentDisplay?.name }}
+            </h3>
+            <p class="text-orange-400 text-sm mb-3 line-clamp-2">
+              {{ currentDisplay?.description }}
+            </p>
+            <div class="flex items-center justify-center gap-3 text-sm flex-wrap">
+              <span class="text-orange-600 font-semibold">{{
+                formatPrice(currentDisplay?.price || 0)
+              }}</span>
+              <span class="text-orange-400">•</span>
+              <span class="text-orange-600">{{ formatTime(currentDisplay?.duration || 0) }}</span>
+              <template v-if="currentDisplay?.driveTime">
+                <span class="text-orange-400">•</span>
+                <span class="text-orange-600"
+                  >{{ formatTime(currentDisplay.driveTime) }} drive</span
+                >
+              </template>
+            </div>
+          </div>
+
+          <!-- Next item (faded below) -->
+          <div
+            v-if="reelItems.next"
+            class="reel-item reel-item-next text-center opacity-60 scale-90 blur-[1px]"
+          >
+            <h3 class="text-lg font-bold text-orange-300 truncate">
+              {{ reelItems.next.name }}
+            </h3>
           </div>
         </div>
+
+        <!-- Spinning overlay effect -->
+        <div v-if="isSpinning" class="absolute inset-0 pointer-events-none spinning-overlay" />
       </div>
 
-      <!-- Decorative slot lines -->
+      <!-- Side decorations -->
       <div
-        class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"
+        class="absolute top-1/2 left-2 -translate-y-1/2 w-1 h-16 bg-gradient-to-b from-orange-300 via-orange-500 to-orange-300 rounded-full opacity-50"
       />
       <div
-        class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-1 bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"
+        class="absolute top-1/2 right-2 -translate-y-1/2 w-1 h-16 bg-gradient-to-b from-orange-300 via-orange-500 to-orange-300 rounded-full opacity-50"
       />
     </div>
 
     <!-- Winner Actions -->
     <div v-if="showWinner && winner" class="text-center mb-6 animate-fade-in">
-      <p class="text-lg text-orange-300 mb-4">Your adventure awaits!</p>
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <span
-          v-if="winner.hasFlights"
-          class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm"
-        >
+      <p class="text-lg text-orange-700 mb-4">Your adventure awaits!</p>
+      <div v-if="winner.hasFlights" class="flex justify-center">
+        <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-600 text-sm">
           Flights required
-        </span>
-        <span
-          v-if="winner.requiresDriving"
-          class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-sm"
-        >
-          {{ winner.driveTime ? formatTime(winner.driveTime) + ' drive' : 'Driving required' }}
         </span>
       </div>
     </div>
@@ -130,9 +172,7 @@
 
     <!-- Experience count -->
     <p v-else class="text-center text-orange-500 mt-4 text-sm">
-      {{ filteredExperiences.length }} experience{{
-        filteredExperiences.length === 1 ? '' : 's'
-      }}
+      {{ filteredExperiences.length }} experience{{ filteredExperiences.length === 1 ? '' : 's' }}
       in the pool
     </p>
   </div>
@@ -149,7 +189,32 @@
   const winner = ref<Experience | null>(null)
   const showWinner = ref(false)
 
-  let spinInterval: ReturnType<typeof setInterval> | null = null
+  // Track prev/next items for reel effect
+  const reelItems = ref<{
+    prev: Experience | null
+    next: Experience | null
+  }>({ prev: null, next: null })
+
+  let spinTimeout: ReturnType<typeof setTimeout> | null = null
+
+  function getRandomExperiences(count: number): Experience[] {
+    const results: Experience[] = []
+    const available = [...filteredExperiences.value]
+    for (let i = 0; i < count && available.length > 0; i++) {
+      const idx = Math.floor(Math.random() * available.length)
+      results.push(available.splice(idx, 1)[0])
+    }
+    return results
+  }
+
+  function updateReelDisplay(experience: Experience) {
+    const items = getRandomExperiences(2)
+    reelItems.value = {
+      prev: items[0] || null,
+      next: items[1] || null
+    }
+    currentDisplay.value = experience
+  }
 
   function startSpin() {
     if (filteredExperiences.value.length === 0) return
@@ -162,65 +227,199 @@
     // Pick the winner ahead of time
     const finalWinner = getRandomExperience()
 
-    // Start rapid cycling through experiences
-    let spinCount = 0
-    const maxSpins = 30 + Math.floor(Math.random() * 20) // 30-50 spins
-    let currentSpeed = 50
+    // Animation timing parameters
+    const totalDuration = 3000 // 3 seconds total
+    const phases = [
+      { duration: 800, interval: 60 }, // Fast phase
+      { duration: 800, interval: 100 }, // Medium phase
+      { duration: 800, interval: 180 }, // Slow phase
+      { duration: 600, interval: 350 } // Very slow phase
+    ]
 
-    spinInterval = setInterval(() => {
-      // Pick a random experience to display
-      const randomIndex = Math.floor(Math.random() * filteredExperiences.value.length)
-      currentDisplay.value = filteredExperiences.value[randomIndex]
+    let elapsed = 0
 
-      spinCount++
+    function runPhase(phaseIndex: number) {
+      if (phaseIndex >= phases.length) {
+        // Final reveal
+        stopSpin(finalWinner)
+        return
+      }
 
-      // Slow down towards the end
-      if (spinCount > maxSpins - 10) {
-        currentSpeed += 30
-        if (spinInterval) {
-          clearInterval(spinInterval)
-          spinInterval = setInterval(
-            () => {
-              const randomIndex = Math.floor(Math.random() * filteredExperiences.value.length)
-              currentDisplay.value = filteredExperiences.value[randomIndex]
-              spinCount++
+      const phase = phases[phaseIndex]
+      const phaseEnd = elapsed + phase.duration
 
-              if (spinCount >= maxSpins) {
-                stopSpin(finalWinner)
-              }
-            },
-            currentSpeed + (spinCount - (maxSpins - 10)) * 40
-          )
+      function tick() {
+        if (!isSpinning.value) return
+
+        // Update display with random experience
+        const randomExp =
+          filteredExperiences.value[Math.floor(Math.random() * filteredExperiences.value.length)]
+        updateReelDisplay(randomExp)
+
+        elapsed += phase.interval
+
+        if (elapsed < phaseEnd) {
+          spinTimeout = setTimeout(tick, phase.interval)
+        } else {
+          // Move to next phase
+          runPhase(phaseIndex + 1)
         }
       }
 
-      if (spinCount >= maxSpins) {
-        stopSpin(finalWinner)
-      }
-    }, currentSpeed)
+      tick()
+    }
+
+    // Start the animation
+    runPhase(0)
   }
 
   function stopSpin(finalWinner: Experience | null) {
-    if (spinInterval) {
-      clearInterval(spinInterval)
-      spinInterval = null
+    if (spinTimeout) {
+      clearTimeout(spinTimeout)
+      spinTimeout = null
     }
 
-    isSpinning.value = false
-    currentDisplay.value = finalWinner
-    winner.value = finalWinner
-    showWinner.value = true
+    // Show winner with a small delay for dramatic effect
+    setTimeout(() => {
+      isSpinning.value = false
+      currentDisplay.value = finalWinner
+      reelItems.value = { prev: null, next: null }
+      winner.value = finalWinner
+      showWinner.value = true
+    }, 100)
   }
 
   function reset() {
     winner.value = null
     showWinner.value = false
     currentDisplay.value = null
+    reelItems.value = { prev: null, next: null }
   }
 
   onUnmounted(() => {
-    if (spinInterval) {
-      clearInterval(spinInterval)
+    if (spinTimeout) {
+      clearTimeout(spinTimeout)
     }
   })
 </script>
+
+<style scoped>
+  .slot-machine {
+    transition: all 0.3s ease;
+  }
+
+  .slot-machine.is-spinning {
+    box-shadow: 0 0 30px rgba(249, 115, 22, 0.3);
+  }
+
+  .reel-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .reel-item {
+    transition: all 0.08s ease-out;
+  }
+
+  .reel-spinning .reel-item {
+    animation: reelPulse 0.1s ease-in-out infinite alternate;
+  }
+
+  .reel-spinning .reel-item-current {
+    animation: reelSlide 0.08s ease-out;
+  }
+
+  @keyframes reelSlide {
+    0% {
+      transform: translateY(-20px);
+      opacity: 0.5;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes reelPulse {
+    0% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(1.02);
+    }
+  }
+
+  .winner-bounce {
+    animation: winnerReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes winnerReveal {
+    0% {
+      transform: scale(0.8) translateY(10px);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.1) translateY(-5px);
+    }
+    100% {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .spinning-overlay {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.1) 25%,
+      rgba(249, 115, 22, 0.05) 50%,
+      rgba(255, 255, 255, 0.1) 75%,
+      transparent 100%
+    );
+    animation: shimmer 0.5s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  .reel-stopped {
+    animation: settleIn 0.3s ease-out;
+  }
+
+  @keyframes settleIn {
+    0% {
+      transform: translateY(-5px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  /* Glow pulse on winner */
+  .slot-machine.glow {
+    animation: glowPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%,
+    100% {
+      box-shadow: 0 0 30px rgba(249, 115, 22, 0.4);
+    }
+    50% {
+      box-shadow:
+        0 0 50px rgba(249, 115, 22, 0.6),
+        0 0 80px rgba(236, 72, 153, 0.3);
+    }
+  }
+</style>

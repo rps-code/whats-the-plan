@@ -23,14 +23,16 @@
 
       <!-- Gamble View -->
       <div v-else-if="activeTab === 'gamble'" class="animate-fade-in">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <!-- Filters (collapsed on gamble view) -->
           <aside class="lg:col-span-1">
-            <FilterPanel />
+            <div class="lg:sticky lg:top-8">
+              <FilterPanel />
+            </div>
           </aside>
 
           <!-- Slot Machine -->
-          <main class="lg:col-span-2">
+          <main class="lg:col-span-3">
             <SlotMachine />
           </main>
         </div>

@@ -28,7 +28,7 @@
             v-model.number="minSliderPosition"
             type="range"
             min="0"
-            max="100"
+            :max="maxSliderStep"
             step="1"
             class="price-slider min-slider"
             @input="updateMinPrice"
@@ -37,7 +37,7 @@
             v-model.number="maxSliderPosition"
             type="range"
             min="0"
-            max="100"
+            :max="maxSliderStep"
             step="1"
             class="price-slider max-slider"
             @input="updateMaxPrice"
@@ -68,16 +68,16 @@
       <!-- Travel Type Toggles -->
       <div>
         <label class="block text-sm font-medium text-orange-700 mb-2">Travel Type</label>
-        <div class="flex flex-wrap gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <button
             class="filter-toggle"
             :class="{ 'filter-toggle-active': filters.noFlights }"
             @click="toggleNoFlights"
           >
-            <span class="flex items-center gap-2">
+            <span class="flex items-center justify-center gap-1.5">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-4 h-4"
+                class="w-3.5 h-3.5 shrink-0"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -88,7 +88,7 @@
                 />
                 <line x1="2" y1="2" x2="22" y2="22" />
               </svg>
-              No flights
+              <span>No flights</span>
             </span>
           </button>
           <button
@@ -96,10 +96,10 @@
             :class="{ 'filter-toggle-active': filters.noDriving }"
             @click="toggleNoDriving"
           >
-            <span class="flex items-center gap-2">
+            <span class="flex items-center justify-center gap-1.5">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                class="w-4 h-4"
+                class="w-3.5 h-3.5 shrink-0"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -113,7 +113,7 @@
                 <circle cx="17" cy="17" r="2" />
                 <line x1="2" y1="2" x2="22" y2="22" />
               </svg>
-              No driving
+              <span>No driving</span>
             </span>
           </button>
         </div>
@@ -128,43 +128,40 @@
   const { filters, priceRange, toggleNoFlights, toggleNoDriving, clearFilters, hasActiveFilters } =
     useExperiences()
 
-  // Use slider positions (0-100) for logarithmic scaling
+  // Custom price steps: £10 increments at low end, scaling up to £100+ at high end
+  const priceSteps = [
+    0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100,
+    125, 150, 175, 200, 225, 250,
+    300, 350, 400, 450, 500,
+    600, 700, 800, 900, 1000,
+    1250, 1500, 1750, 2000, 2500
+  ]
+
+  // Use slider positions (0 to max step index)
+  const maxSliderStep = priceSteps.length - 1
   const minSliderPosition = ref(0)
-  const maxSliderPosition = ref(100)
+  const maxSliderPosition = ref(maxSliderStep)
   const localMinDuration = ref<string>('')
   const localMaxDuration = ref<string>('')
 
-  // Convert slider position (0-100) to actual price using logarithmic scale
+  // Convert slider position to actual price using predefined steps
   function sliderToPrice(position: number): number {
-    const min = priceRange.value.min
-    const max = priceRange.value.max
-
-    if (min === max) return min
-    if (min === 0) {
-      // Handle case where min is 0
-      return Math.round((position / 100) * max)
-    }
-
-    // Logarithmic scale biased towards lower values
-    const ratio = max / min
-    const value = min * Math.pow(ratio, position / 100)
-    return Math.round(value)
+    const index = Math.round(position)
+    return priceSteps[Math.max(0, Math.min(index, maxSliderStep))]
   }
 
-  // Convert actual price to slider position (0-100)
+  // Convert actual price to slider position (find closest step)
   function priceToSlider(price: number): number {
-    const min = priceRange.value.min
-    const max = priceRange.value.max
-
-    if (min === max) return 50
-    if (min === 0) {
-      // Linear scale if min is 0
-      return (price / max) * 100
+    let closestIndex = 0
+    let closestDiff = Math.abs(priceSteps[0] - price)
+    for (let i = 1; i < priceSteps.length; i++) {
+      const diff = Math.abs(priceSteps[i] - price)
+      if (diff < closestDiff) {
+        closestDiff = diff
+        closestIndex = i
+      }
     }
-
-    const ratio = max / min
-    const position = (100 * Math.log(price / min)) / Math.log(ratio)
-    return Math.max(0, Math.min(100, position))
+    return closestIndex
   }
 
   // Computed values for display
@@ -192,7 +189,7 @@
     }
 
     const price = currentMinPrice.value
-    filters.value.minPrice = price === priceRange.value.min ? null : price
+    filters.value.minPrice = price === priceSteps[0] ? null : price
   }
 
   function updateMaxPrice() {
@@ -202,7 +199,7 @@
     }
 
     const price = currentMaxPrice.value
-    filters.value.maxPrice = price === priceRange.value.max ? null : price
+    filters.value.maxPrice = price === priceSteps[maxSliderStep] ? null : price
   }
 
   function updateMinDuration() {
@@ -217,7 +214,7 @@
 
   function handleClearFilters() {
     minSliderPosition.value = 0
-    maxSliderPosition.value = 100
+    maxSliderPosition.value = maxSliderStep
     localMinDuration.value = ''
     localMaxDuration.value = ''
     clearFilters()
