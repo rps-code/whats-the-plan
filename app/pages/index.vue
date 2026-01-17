@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen py-8 px-4">
-    <div class="max-w-6xl mx-auto">
+    <div class="max-w-7xl mx-auto">
       <!-- Header with Tab Navigation -->
       <AppHeader v-model="activeTab" />
 
