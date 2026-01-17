@@ -60,7 +60,7 @@ export function useExperiences() {
       if (filters.value.noFlights && exp.hasFlights) {
         return false
       }
-      if (filters.value.noDriving && exp.driveTime && exp.driveTime > 0) {
+      if (filters.value.noDriving && exp.requiresDriving) {
         return false
       }
 

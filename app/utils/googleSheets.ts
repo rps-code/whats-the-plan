@@ -42,7 +42,7 @@ function parseCSVToExperiences(csv: string): Experience[] {
 
       if (fields.length < 6) continue // Skip incomplete rows
 
-      const [name, description, priceStr, durationStr, hasFlightsStr, driveTimeStr, tagsStr] =
+      const [name, description, priceStr, durationStr, hasFlightsStr, requiresDrivingStr, driveTimeStr, tagsStr] =
         fields
 
       // Skip if name is empty
@@ -59,7 +59,10 @@ function parseCSVToExperiences(csv: string): Experience[] {
         duration: parseFloat(durationStr) || 0,
         hasFlights:
           hasFlightsStr?.toLowerCase() === 'true' || hasFlightsStr?.toLowerCase() === 'yes',
-        driveTime: driveTimeStr ? parseFloat(driveTimeStr) : undefined,
+        requiresDriving:
+          requiresDrivingStr?.toLowerCase() === 'true' || requiresDrivingStr?.toLowerCase() === 'yes',
+        driveTime:
+          driveTimeStr && !isNaN(parseFloat(driveTimeStr)) ? parseFloat(driveTimeStr) : undefined,
         tags: tagsStr
           ? tagsStr
               .split(',')
@@ -67,6 +70,7 @@ function parseCSVToExperiences(csv: string): Experience[] {
               .filter(Boolean)
           : []
       }
+      console.log('driveTimeStr: ', driveTimeStr)
 
       experiences.push(experience)
     } catch (error) {
