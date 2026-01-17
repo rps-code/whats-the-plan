@@ -30,16 +30,15 @@
       <!-- Experience Grid -->
       <div
         v-if="filteredExperiences.length > 0"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 auto-rows-fr"
       >
-      <TransitionGroup name="list">
         <ExperienceCard
           v-for="experience in filteredExperiences"
           :key="experience.id"
           :experience="experience"
+          class="transition-all duration-300"
         />
-      </TransitionGroup>
-    </div>
+      </div>
 
     <!-- Empty State -->
     <div v-else class="glass-card p-12 text-center">
@@ -71,17 +70,6 @@
 </template>
 
 <style scoped>
-  .list-enter-active,
-  .list-leave-active {
-    transition: all 0.3s ease;
-  }
-
-  .list-enter-from,
-  .list-leave-to {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
   .blob-loader {
     position: relative;
     width: 120px;

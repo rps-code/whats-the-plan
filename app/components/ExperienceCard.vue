@@ -1,36 +1,36 @@
 <template>
   <div
-    class="glass-card p-6 hover:border-orange-400 transition-all duration-300 group hover:shadow-xl relative"
+    class="glass-card p-5 hover:border-orange-400 transition-all duration-300 group hover:shadow-xl relative h-full"
   >
     <div class="flex flex-col h-full">
-      <!-- Price Badge - Top Right -->
-      <div class="absolute top-4 right-4 text-right">
-        <template v-if="experience.price <= 0">
-          <span class="text-sm font-semibold text-orange-600">Free</span>
-        </template>
-        <template v-else>
-          <span class="text-sm font-semibold text-orange-600">{{
-            formatPrice(experience.price / 2)
-          }}</span>
-          <span class="text-xs text-orange-400"> pp</span>
-          <div class="text-xs text-orange-400">{{ formatPrice(experience.price) }} total</div>
-        </template>
-      </div>
-
-      <!-- Header -->
-      <div class="mb-4">
+      <!-- Header with Title and Price -->
+      <div class="flex justify-between items-start gap-3 mb-3">
         <h3
-          class="text-xl font-bold text-orange-950 group-hover:text-orange-700 transition-colors pr-12 mb-2 leading-tight"
+          class="text-lg font-bold text-orange-950 group-hover:text-orange-700 transition-colors leading-snug line-clamp-2"
         >
           {{ experience.name }}
         </h3>
-        <p class="text-base text-orange-800 leading-relaxed">
-          {{ experience.description }}
-        </p>
+        <div class="text-right shrink-0">
+          <template v-if="experience.price <= 0">
+            <span class="text-sm font-semibold text-orange-600">Free</span>
+          </template>
+          <template v-else>
+            <div class="text-sm font-semibold text-orange-600">
+              {{ formatPrice(experience.price / 2) }}
+              <span class="text-xs text-orange-400 font-normal">pp</span>
+            </div>
+            <div class="text-xs text-orange-400">{{ formatPrice(experience.price) }} total</div>
+          </template>
+        </div>
       </div>
 
+      <!-- Description -->
+      <p class="text-sm text-orange-700 leading-relaxed line-clamp-2 mb-4 flex-grow">
+        {{ experience.description }}
+      </p>
+
       <!-- Duration & Drive Time -->
-      <div class="flex flex-wrap items-center gap-3 text-orange-700 mb-4">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-orange-600 text-sm mb-3">
         <div class="flex items-center gap-1.5">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -43,9 +43,9 @@
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
-          <span class="text-sm font-medium">{{ formatTime(experience.duration) }}</span>
+          <span class="font-medium">{{ formatTime(experience.duration) }}</span>
         </div>
-        <div v-if="experience.requiresDriving" class="flex items-center gap-1.5">
+        <div v-if="experience.requiresDriving && experience.driveTime" class="flex items-center gap-1.5">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="w-4 h-4"
@@ -55,18 +55,19 @@
             stroke-width="2"
           >
             <path
-              d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.4.7-.6 1.5-.6 2.3 0 1.7 1.3 3 3 3"
+              d="M14 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C13.7 10.6 11 10 11 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H3c-.6 0-1.1.4-1.4.9l-1 1.8"
             />
-            <circle cx="7" cy="17" r="2" />
-            <path d="M9 17h6" />
-            <circle cx="17" cy="17" r="2" />
+            <circle cx="4" cy="17" r="2" />
+            <circle cx="12" cy="17" r="2" />
+            <path d="M6 17h4" />
+            <path d="M18 8l4 4m0 0l-4 4m4-4H16" />
           </svg>
-          <span class="text-sm font-medium">{{ formatTime(experience.driveTime) }} drive</span>
+          <span class="font-medium">{{ formatTime(experience.driveTime / 2) }}</span>
         </div>
       </div>
 
-      <!-- Travel Info -->
-      <div class="flex flex-wrap gap-2 mt-auto">
+      <!-- Travel Badge -->
+      <div class="flex flex-wrap gap-2 pt-3 border-t border-orange-100">
         <!-- Flights Badge -->
         <div
           v-if="experience.hasFlights"
